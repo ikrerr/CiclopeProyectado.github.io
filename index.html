@@ -1,1 +1,2300 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cíclope: Última Resistencia | Incursión Doomsday</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Cinzel:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #050206;
+      font-family: 'Chakra Petch', sans-serif;
+      color: #fff;
+      touch-action: none;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 2px;
+    }
+
+    .font-drama {
+      font-family: 'Cinzel', serif;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+    }
+
+    /* Botón de rayo óptico normal */
+    .blast-btn {
+      background: linear-gradient(135deg, #ff1e38 0%, #9c0018 55%, #47000b 100%);
+      border: 2px solid #ff94a2;
+      box-shadow:
+        0 0 24px rgba(255, 30, 56, 0.8),
+        inset 0 2px 12px rgba(255, 225, 225, 0.5),
+        0 8px 25px rgba(0, 0, 0, 0.75);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .blast-btn:hover {
+      filter: brightness(1.16);
+      box-shadow:
+        0 0 36px rgba(255, 45, 70, 1),
+        inset 0 2px 14px rgba(255, 235, 235, 0.65),
+        0 10px 30px rgba(0, 0, 0, 0.85);
+    }
+
+    .blast-btn:active,
+    .blast-btn.active {
+      transform: scale(0.93) translateY(2px);
+      box-shadow:
+        0 0 48px rgba(255, 60, 80, 1),
+        inset 0 0 22px rgba(255, 255, 255, 0.85);
+    }
+
+    /* Botón épico de Quitarse el Visor (Rayo Desenfrenado) */
+    .unleash-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #240008 0%, #80001a 50%, #ff0030 100%);
+      border: 2px solid #ffd166;
+      box-shadow:
+        0 0 28px rgba(255, 0, 48, 0.75),
+        0 0 12px rgba(255, 209, 102, 0.55),
+        inset 0 1px 14px rgba(255, 255, 255, 0.4);
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.2s ease;
+    }
+
+    .unleash-btn.ready {
+      animation: pulseReady 1.05s infinite alternate;
+      cursor: pointer;
+    }
+
+    .unleash-btn:disabled {
+      opacity: 0.68;
+      filter: grayscale(0.5);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    @keyframes pulseReady {
+      from {
+        box-shadow: 0 0 18px rgba(255, 0, 48, 0.75), 0 0 10px rgba(255, 209, 102, 0.5);
+        transform: scale(1);
+      }
+      to {
+        box-shadow: 0 0 42px rgba(255, 25, 65, 1), 0 0 24px rgba(255, 209, 102, 0.95);
+        transform: scale(1.04);
+      }
+    }
+
+    /* Frase melancólica proyectada (sin tapar el combate) */
+    .projected-quote {
+      position: fixed;
+      pointer-events: none;
+      z-index: 25;
+      left: 50%;
+      top: 15%;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-style: italic;
+      text-align: center;
+      color: #fff2f4;
+      text-shadow:
+        0 0 12px rgba(255, 18, 52, 0.98),
+        0 0 28px rgba(255, 0, 34, 0.85),
+        0 4px 18px rgba(0, 0, 0, 0.98);
+      animation: melancholicEcho 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      max-width: 82vw;
+      line-height: 1.22;
+      letter-spacing: 1px;
+    }
+
+    @keyframes melancholicEcho {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 14px) scale(0.9);
+        filter: blur(5px);
+      }
+      14% {
+        opacity: 1;
+        transform: translate(-50%, 0px) scale(1.02);
+        filter: blur(0px);
+      }
+      72% {
+        opacity: 0.92;
+        transform: translate(-50%, -14px) scale(1.03);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -32px) scale(1.07);
+        filter: blur(4px);
+      }
+    }
+
+    /* Viñeta y scanlines cinematográficas */
+    .vignette-overlay {
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, transparent 46%, rgba(8, 0, 6, 0.68) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+    }
+
+    .low-hp-pulse {
+      animation: lowHp 0.65s infinite alternate;
+    }
+
+    @keyframes lowHp {
+      from { box-shadow: inset 0 0 0px rgba(255, 0, 34, 0); }
+      to { box-shadow: inset 0 0 95px rgba(255, 0, 34, 0.8); }
+    }
+
+    /* Alerta de incursión / jefe */
+    @keyframes alertBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.05); }
+    }
+    .alert-blink {
+      animation: alertBlink 0.55s infinite;
+    }
+
+    /* Hud glass táctico */
+    .hud-panel {
+      background: linear-gradient(145deg, rgba(16, 4, 12, 0.84), rgba(8, 2, 8, 0.78));
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Aberración cromática breve en impactos críticos */
+    .chromatic-hit {
+      animation: chromaticFlash 0.18s linear;
+    }
+    @keyframes chromaticFlash {
+      0% { filter: drop-shadow(-4px 0 0 rgba(255, 0, 60, 0.85)) drop-shadow(4px 0 0 rgba(0, 220, 255, 0.85)); }
+      50% { filter: drop-shadow(3px 0 0 rgba(255, 0, 60, 0.7)) drop-shadow(-3px 0 0 rgba(0, 220, 255, 0.7)); }
+      100% { filter: none; }
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden bg-black">
+
+  <!-- Lienzo principal del juego -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Capa cinematográfica de viñeta -->
+  <div id="vignette" class="vignette-overlay fixed inset-0 z-10"></div>
+
+  <!-- Contenedor de frases melancólicas proyectadas -->
+  <div id="quoteLayer" class="fixed inset-0 pointer-events-none z-25 overflow-hidden"></div>
+
+  <!-- HUD Superior -->
+  <div id="hud" class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 flex flex-wrap items-start justify-between gap-2 pointer-events-none hidden">
+    <!-- Integridad y Calor del Visor -->
+    <div class="hud-panel border border-red-500/50 rounded-xl px-3 py-2 min-w-[195px] sm:min-w-[260px]">
+      <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold tracking-wider text-red-200 mb-1">
+        <span class="flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ff1e38]"></span>
+          INTEGRIDAD X
+        </span>
+        <span id="hpText">100%</span>
+      </div>
+      <div class="w-full h-3 bg-red-950/95 rounded-full overflow-hidden border border-red-500/40 mb-1.5">
+        <div id="hpBar" class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-300 transition-all duration-150 rounded-full" style="width: 100%"></div>
+      </div>
+      <!-- Barra de Calor / Sobrecarga del Visor -->
+      <div class="flex items-center justify-between text-[10px] tracking-widest text-amber-200/90 mb-0.5">
+        <span id="heatLabel">ESTABILIDAD DEL VISOR</span>
+        <span id="heatText">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-black/80 rounded-full overflow-hidden border border-amber-400/30">
+        <div id="heatBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-red-600 transition-all duration-75 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Barra de Vida del JEFE (Centinela Maestro / Molde Maestro) -->
+    <div id="bossHud" class="hidden flex-1 max-w-md mx-auto hud-panel border-2 border-purple-500/80 rounded-xl px-4 py-2 text-center shadow-[0_0_25px_rgba(168,85,247,0.45)]">
+      <div class="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-purple-300 uppercase mb-1 flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+        MOLDE MAESTRO • AMENAZA OMEGA
+      </div>
+      <div class="w-full h-3.5 bg-purple-950/90 rounded-full overflow-hidden border border-purple-400/60">
+        <div id="bossHpBar" class="h-full bg-gradient-to-r from-fuchsia-600 via-purple-500 to-rose-400 transition-all duration-100 rounded-full" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Oleada, Combo, Puntos, Récord y Audio -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+      <div id="comboBadge" class="hidden hud-panel border border-amber-400/80 rounded-xl px-2.5 py-1.5 text-center shadow-[0_0_18px_rgba(251,191,36,0.45)]">
+        <div class="text-[9px] sm:text-[10px] text-amber-200 uppercase tracking-widest">Combo</div>
+        <div id="comboText" class="text-lg sm:text-2xl font-comic text-amber-300 leading-none">x1</div>
+      </div>
+      <div class="hud-panel border border-purple-400/45 rounded-xl px-2.5 py-1.5 text-center">
+        <div class="text-[9px] sm:text-[10px] text-purple-200/85 uppercase tracking-widest">Oleada</div>
+        <div id="waveText" class="text-lg sm:text-2xl font-comic text-amber-300 leading-none">1</div>
+      </div>
+      <div class="hud-panel border border-red-500/45 rounded-xl px-3 py-1.5 text-center min-w-[76px] sm:min-w-[96px]">
+        <div class="text-[9px] sm:text-[10px] text-red-200/85 uppercase tracking-widest">Puntos</div>
+        <div id="scoreText" class="text-lg sm:text-2xl font-comic text-white leading-none">0</div>
+      </div>
+      <div class="hidden sm:block hud-panel border border-cyan-400/40 rounded-xl px-2.5 py-1.5 text-center">
+        <div class="text-[9px] text-cyan-200/85 uppercase tracking-widest">Récord</div>
+        <div id="highScoreText" class="text-xl font-comic text-cyan-300 leading-none">0</div>
+      </div>
+      <!-- Botón de audio -->
+      <button id="audioBtn" type="button" title="Silenciar / Activar sonido"
+        class="pointer-events-auto hud-panel hover:bg-red-950/80 border border-red-500/55 rounded-xl p-2.5 text-red-100 transition active:scale-95">
+        <svg id="audioIconOn" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <svg id="audioIconOff" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicador de Power-Up activo -->
+  <div id="powerupIndicator" class="fixed left-3 sm:left-5 top-28 sm:top-32 z-20 hidden pointer-events-none">
+    <div class="hud-panel border border-cyan-400/80 rounded-xl px-3 py-1.5 text-xs font-bold tracking-wider text-cyan-200 flex items-center gap-2 shadow-[0_0_18px_rgba(34,211,238,0.45)]">
+      <span class="w-2 h-2 rounded-full bg-cyan-300 animate-ping"></span>
+      <span id="powerupText">RAYO TRIPLE ACTIVO</span>
+    </div>
+  </div>
+
+  <!-- Controles inferiores -->
+  <div id="controls" class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-20 flex flex-col items-center justify-center pointer-events-none px-3 gap-2 hidden">
+    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 pointer-events-auto">
+      <!-- Botón Rayo Óptico Normal -->
+      <button id="fireBtn" type="button"
+        class="blast-btn rounded-2xl px-6 py-3 sm:px-9 sm:py-4 text-white font-comic text-xl sm:text-3xl tracking-widest flex items-center gap-2 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-7 sm:h-7 text-amber-200" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+        </svg>
+        DISPARAR
+      </button>
+
+      <!-- Botón Quitarse el Visor (Rayo Desenfrenado) -->
+      <button id="unleashBtn" type="button"
+        class="unleash-btn ready rounded-2xl px-5 py-3 sm:px-8 sm:py-4 text-amber-100 font-comic text-xl sm:text-3xl tracking-widest flex items-center gap-2 relative">
+        <div id="unleashFill" class="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-400/35 to-rose-400/35 pointer-events-none transition-all duration-150" style="width: 100%"></div>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-7 sm:h-7 text-amber-300 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span id="unleashLabel" class="relative z-10">QUITARSE VISOR</span>
+      </button>
+    </div>
+
+    <div class="text-[10px] sm:text-xs text-red-100/85 bg-black/60 border border-white/10 px-3.5 py-1 rounded-full backdrop-blur-sm text-center">
+      Apunta: <span class="text-amber-300 font-bold">Ratón/Dedo o ↑↓ (W/S)</span> • Dispara: <span class="text-red-300 font-bold">ESPACIO / Clic</span> • Visor: <span class="text-amber-300 font-bold">Q</span> • ¡Destruye los proyectiles enemigos con tu rayo!
+    </div>
+  </div>
+
+  <!-- Aviso de Oleada / Incursión / Jefe -->
+  <div id="waveBanner" class="fixed inset-x-0 top-1/3 z-30 flex justify-center pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="waveBannerInner" class="font-comic text-4xl sm:text-6xl text-amber-300 drop-shadow-[0_0_24px_rgba(255,30,56,0.98)] tracking-widest bg-black/65 px-8 py-2.5 rounded-2xl border-2 border-amber-400/50 backdrop-blur-sm text-center">
+      OLEADA <span id="waveBannerNum">1</span>
+    </div>
+  </div>
+
+  <!-- Pantalla de Inicio Cinematográfica -->
+  <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-black/65 via-red-950/55 to-black/88 backdrop-blur-[3px]">
+    <div class="max-w-xl w-full bg-black/82 border-2 border-red-500/70 rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_65px_rgba(255,30,56,0.4)] relative overflow-hidden">
+      <div class="inline-block px-3.5 py-1 rounded-full bg-red-600/30 border border-amber-400/50 text-amber-300 text-[11px] font-bold tracking-[0.28em] uppercase mb-2.5">
+        Incursión Multiversal • Avengers: Doomsday
+      </div>
+      <h1 class="font-comic text-6xl sm:text-7xl text-white tracking-wider leading-none drop-shadow-[0_0_22px_rgba(255,30,56,0.95)]">
+        CÍCLOPE
+      </h1>
+      <h2 class="font-comic text-2xl sm:text-3xl text-red-400 tracking-[0.18em] mt-1 mb-4">
+        ÚLTIMA RESISTENCIA
+      </h2>
+      <p class="text-xs sm:text-sm text-gray-200/90 leading-relaxed mb-5">
+        Una Tierra paralela colisiona en el cielo mientras la Mansión X arde. Enfréntate a <span class="text-amber-300 font-bold">Exploradores, Blindados, Kamikazes</span> y al gigantesco <span class="text-purple-300 font-bold">Molde Maestro</span>. Intercepta sus disparos con tu rayo y <span class="text-red-400 font-bold">quítate el visor</span> para arrasar con todo.
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left text-[11px] sm:text-xs mb-6">
+        <div class="bg-red-950/55 border border-red-500/35 rounded-xl p-2.5">
+          <div class="font-bold text-red-300 mb-0.5">🎯 Rayo Manual</div>
+          <div class="text-gray-300">Ratón, dedo o ↑/↓ (W/S)</div>
+        </div>
+        <div class="bg-amber-950/45 border border-amber-400/35 rounded-xl p-2.5">
+          <div class="font-bold text-amber-300 mb-0.5">👁️ Sin Visor (Q)</div>
+          <div class="text-gray-300">Torrente total imparable</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-purple-950/45 border border-purple-400/35 rounded-xl p-2.5">
+          <div class="font-bold text-purple-300 mb-0.5">⚡ Power-Ups</div>
+          <div class="text-gray-300">Dispárales para activarlos</div>
+        </div>
+      </div>
+      <button id="startBtn" type="button"
+        class="blast-btn w-full sm:w-auto rounded-2xl px-12 py-4 text-white font-comic text-3xl tracking-widest cursor-pointer">
+        JUGAR
+      </button>
+      <div class="mt-3 text-[11px] text-cyan-300/80 tracking-widest uppercase">
+        Récord actual: <span id="startHighScore" class="font-bold text-white">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla de Game Over -->
+  <div id="gameOverScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-md w-full bg-gradient-to-b from-red-950/92 to-black/95 border-2 border-red-500/75 rounded-3xl p-7 sm:p-8 text-center shadow-[0_0_70px_rgba(255,0,34,0.5)]">
+      <div class="text-red-400 text-xs font-bold tracking-[0.28em] uppercase mb-1.5">Incursión Completada</div>
+      <h2 class="font-comic text-5xl sm:text-6xl text-white drop-shadow-[0_0_18px_rgba(255,30,56,0.95)] mb-2">
+        CAÍDA DE LOS X-MEN
+      </h2>
+      <p class="font-drama italic text-red-200/90 text-xs sm:text-sm mb-6">
+        “Incluso cuando ambos mundos colapsan, sigo buscando su mirada...”
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
+        <div class="bg-black/65 border border-red-500/35 rounded-2xl p-3">
+          <div class="text-[10px] text-red-200/70 uppercase tracking-wider">Puntos</div>
+          <div id="finalScore" class="font-comic text-3xl text-white">0</div>
+        </div>
+        <div class="bg-black/65 border border-cyan-400/35 rounded-2xl p-3">
+          <div class="text-[10px] text-cyan-200/70 uppercase tracking-wider">Récord</div>
+          <div id="finalHighScore" class="font-comic text-3xl text-cyan-300">0</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mb-6">
+        <div class="bg-black/65 border border-emerald-400/35 rounded-2xl p-2.5">
+          <div class="text-[10px] text-emerald-200/70 uppercase tracking-wider">Bajas</div>
+          <div id="finalKills" class="font-comic text-2xl text-emerald-300">0</div>
+        </div>
+        <div class="bg-black/65 border border-amber-400/35 rounded-2xl p-2.5">
+          <div class="text-[10px] text-amber-200/70 uppercase tracking-wider">Oleada</div>
+          <div id="finalWave" class="font-comic text-2xl text-amber-300">1</div>
+        </div>
+      </div>
+      <button id="restartBtn" type="button"
+        class="blast-btn w-full rounded-2xl px-8 py-4 text-white font-comic text-3xl tracking-widest cursor-pointer">
+        REINTENTAR
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CONFIGURACIÓN, REFERENCIAS DOM Y 28 FRASES MELANCÓLICAS
+    // =========================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const quoteLayer = document.getElementById('quoteLayer');
+    const hud = document.getElementById('hud');
+    const bossHud = document.getElementById('bossHud');
+    const bossHpBar = document.getElementById('bossHpBar');
+    const controls = document.getElementById('controls');
+    const startScreen = document.getElementById('startScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const hpBar = document.getElementById('hpBar');
+    const hpText = document.getElementById('hpText');
+    const heatBar = document.getElementById('heatBar');
+    const heatText = document.getElementById('heatText');
+    const heatLabel = document.getElementById('heatLabel');
+    const scoreText = document.getElementById('scoreText');
+    const highScoreText = document.getElementById('highScoreText');
+    const startHighScore = document.getElementById('startHighScore');
+    const comboBadge = document.getElementById('comboBadge');
+    const comboText = document.getElementById('comboText');
+    const waveText = document.getElementById('waveText');
+    const waveBanner = document.getElementById('waveBanner');
+    const waveBannerInner = document.getElementById('waveBannerInner');
+    const finalScore = document.getElementById('finalScore');
+    const finalHighScore = document.getElementById('finalHighScore');
+    const finalKills = document.getElementById('finalKills');
+    const finalWave = document.getElementById('finalWave');
+    const fireBtn = document.getElementById('fireBtn');
+    const unleashBtn = document.getElementById('unleashBtn');
+    const unleashFill = document.getElementById('unleashFill');
+    const unleashLabel = document.getElementById('unleashLabel');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const audioIconOn = document.getElementById('audioIconOn');
+    const audioIconOff = document.getElementById('audioIconOff');
+    const vignette = document.getElementById('vignette');
+    const powerupIndicator = document.getElementById('powerupIndicator');
+    const powerupText = document.getElementById('powerupText');
+
+    // 28 frases melancólicas y de desamor proyectadas en cada disparo normal
+    const MELANCHOLIC_QUOTES = [
+      "Nunca fui suficiente para ella...",
+      "El visor oculta lo que aún me duele.",
+      "Arde menos que su ausencia.",
+      "Siempre protegí al mundo, pero no pude salvarnos.",
+      "A veces cierro los ojos solo para volver a verla.",
+      "Me quedé mirando las cenizas de lo que fuimos.",
+      "Ella amaba la calma; yo solo era una tormenta.",
+      "Incluso sin luz, mi corazón sigue sangrando rojo.",
+      "Le prometí un mañana... y solo nos quedaron ruinas.",
+      "Nadie te enseña a disparar contra tus propios recuerdos.",
+      "Todo lo que toco se destruye, incluso su amor.",
+      "Fui su escudo ante el mundo, pero jamás su hogar.",
+      "Ella merecía un cielo despejado, no esta incursión.",
+      "Guardé sus palabras como quien guarda cristales rotos.",
+      "No le temo a los Centinelas, le temo a olvidarla.",
+      "Cada rayo que lanzo suena como su último adiós.",
+      "Me enseñó a mirar el futuro... y ahora solo veo su ausencia.",
+      "Si me quito el visor, quizás el dolor también desaparezca.",
+      "Sobreviví al fin del mundo, pero no al de nosotros.",
+      "Dos mundos chocando, y aun así su partida dolió más.",
+      "Su voz es el único eco que mi rayo no puede callar.",
+      "Aprendí a contener una fuerza infinita, pero no las lágrimas.",
+      "Entre tantos universos, no encontré uno donde nos quedemos.",
+      "El rubí del visor me recuerda a cómo se fue apagando.",
+      "Lucho por un mañana donde ya no me espera nadie.",
+      "Fui valiente ante los dioses, y cobarde para pedirle que no se fuera.",
+      "Ni el Molde Maestro pesa tanto como su silencio.",
+      "Prometí no mirar atrás, pero sigo viendo su sonrisa."
+    ];
+
+    let lastQuoteIndex = -1;
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const STORAGE_KEY = 'ciclope_doomsday_highscore_v2';
+    let highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    highScoreText.textContent = highScore;
+    startHighScore.textContent = highScore;
+
+    // Estado principal del juego
+    const state = {
+      running: false,
+      score: 0,
+      kills: 0,
+      wave: 1,
+      hp: 100,
+      maxHp: 100,
+      killedInWave: 0,
+      targetKillsForWave: 8,
+      spawnTimer: 0,
+      spawnInterval: 1.25,
+      shakeTime: 0,
+      shakeMagnitude: 0,
+      hitstopTimer: 0,
+      flashAlpha: 0,
+      flashColor: '255, 30, 56',
+      time: 0,
+      lastTime: 0,
+
+      // Combo / Multiplicador
+      combo: 0,
+      comboTimer: 0,
+      comboMaxTime: 3.2,
+
+      // Apuntado manual vertical
+      aimAngle: -0.1,
+      targetAimAngle: -0.1,
+      minAngle: -1.02,
+      maxAngle: 0.45,
+
+      // Disparo y calor del visor
+      isFiringNormal: false,
+      fireBurstTimer: 0,
+      quoteCooldown: 0,
+      cyclopsRecoil: 0,
+      visorGlow: 0,
+      heat: 0,
+      overheated: false,
+
+      // Power-ups temporales
+      tripleBeamTimer: 0,
+
+      // Rayo desenfrenado (Quitarse el visor)
+      unleashCharge: 100,
+      unleashActive: false,
+      unleashTimer: 0,
+      unleashDuration: 3.4,
+      visorRemovedOffset: 0,
+
+      // Efectos de incursión planetaria
+      incursionArcTimer: 0,
+      incursionArcs: [],
+      bossActive: false
+    };
+
+    const keys = { up: false, down: false };
+
+    let sentinels = [];
+    let enemyBolts = [];
+    let powerups = [];
+    let particles = [];
+    let shockwaves = [];
+    let floatingTexts = [];
+    let embers = [];
+    let clouds = [];
+    let smokePuffs = [];
+    let debrisRing = [];
+
+    // =========================================================
+    // 2. AUDIO SINTETIZADO (Web Audio API)
+    // =========================================================
+    let audioCtx = null;
+    let audioEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playOpticBlastSound() {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(640, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.19);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1350, now);
+      filter.frequency.exponentialRampToValueAtTime(260, now + 0.19);
+      filter.Q.value = 2.4;
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
+
+    function playUnleashRoarSound() {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const dur = state.unleashDuration;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(135, now);
+      osc1.frequency.exponentialRampToValueAtTime(48, now + dur);
+
+      osc2.type = 'square';
+      osc2.frequency.setValueAtTime(270, now);
+      osc2.frequency.linearRampToValueAtTime(88, now + dur);
+
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.26, now + 0.22);
+      gain.gain.setValueAtTime(0.24, now + dur - 0.55);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1600, now);
+      lp.frequency.exponentialRampToValueAtTime(300, now + dur);
+
+      osc1.connect(lp);
+      osc2.connect(lp);
+      lp.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur + 0.05);
+      osc2.stop(now + dur + 0.05);
+
+      // Ruido de energía masiva
+      const bufSize = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+
+      const nFilter = audioCtx.createBiquadFilter();
+      nFilter.type = 'bandpass';
+      nFilter.frequency.setValueAtTime(620, now);
+      nFilter.Q.value = 0.7;
+
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.01, now);
+      nGain.gain.linearRampToValueAtTime(0.24, now + 0.18);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      noise.connect(nFilter);
+      nFilter.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    function playExplosionSound(isBig = false) {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const dur = isBig ? 0.48 : 0.25;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isBig ? 140 : 185, now);
+      osc.frequency.exponentialRampToValueAtTime(24, now + dur);
+      gain.gain.setValueAtTime(isBig ? 0.24 : 0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function playComboSound(combo) {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      const base = Math.min(920, 320 + combo * 45);
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.12);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playBossAlertSound() {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      for (let i = 0; i < 2; i++) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        const t = now + i * 0.28;
+        osc.frequency.setValueAtTime(220, t);
+        osc.frequency.linearRampToValueAtTime(110, t + 0.22);
+        gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+    }
+
+    function playHitSound() {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.14);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playPowerupSound() {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const freqs = [440, 660, 880];
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.06;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.12, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.2);
+      });
+    }
+
+    audioBtn.addEventListener('click', () => {
+      initAudio();
+      audioEnabled = !audioEnabled;
+      audioIconOn.classList.toggle('hidden', !audioEnabled);
+      audioIconOff.classList.toggle('hidden', audioEnabled);
+    });
+
+    // =========================================================
+    // 3. REDIMENSIONADO Y ESCENARIO PARALLAX
+    // =========================================================
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initEnvironment() {
+      embers = [];
+      for (let i = 0; i < 85; i++) {
+        embers.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 2.6 + 0.6,
+          vx: (Math.random() - 0.35) * 42,
+          vy: -(Math.random() * 58 + 20),
+          alpha: Math.random() * 0.8 + 0.2,
+          flicker: Math.random() * Math.PI * 2
+        });
+      }
+
+      clouds = [];
+      for (let i = 0; i < 11; i++) {
+        clouds.push({
+          x: Math.random() * W,
+          y: Math.random() * (H * 0.5),
+          w: Math.random() * 300 + 180,
+          h: Math.random() * 80 + 40,
+          speed: Math.random() * 16 + 7,
+          alpha: Math.random() * 0.26 + 0.1
+        });
+      }
+
+      smokePuffs = [];
+      for (let i = 0; i < 18; i++) {
+        smokePuffs.push({
+          x: W * (0.24 + Math.random() * 0.5),
+          y: H * (0.48 + Math.random() * 0.24),
+          r: Math.random() * 44 + 22,
+          vy: -(Math.random() * 22 + 10),
+          vx: (Math.random() - 0.5) * 18,
+          alpha: Math.random() * 0.24 + 0.08
+        });
+      }
+
+      // Anillo de escombros en llamas orbitando el planeta en colisión
+      debrisRing = [];
+      for (let i = 0; i < 36; i++) {
+        debrisRing.push({
+          angle: Math.random() * Math.PI * 2,
+          distMul: 0.98 + Math.random() * 0.36,
+          size: Math.random() * 4.5 + 1.8,
+          speed: (Math.random() * 0.22 + 0.08) * (Math.random() < 0.5 ? 1 : -1),
+          hot: Math.random() < 0.55
+        });
+      }
+    }
+
+    initEnvironment();
+
+    function getCyclopsPos() {
+      return {
+        x: W < 640 ? W * 0.15 : W * 0.14,
+        y: H * 0.77
+      };
+    }
+
+    function getVisorPos() {
+      const c = getCyclopsPos();
+      const s = Math.min(Math.max(W / 1000, 0.72), 1.15);
+      return {
+        x: c.x + 15 * s - state.cyclopsRecoil * 8,
+        y: c.y - 54 * s
+      };
+    }
+
+    function aimAtPointer(clientX, clientY) {
+      const visor = getVisorPos();
+      const dx = Math.max(40, clientX - visor.x);
+      const dy = clientY - visor.y;
+      const angle = Math.atan2(dy, dx);
+      state.targetAimAngle = Math.max(state.minAngle, Math.min(state.maxAngle, angle));
+    }
+
+    // =========================================================
+    // 4. FRASES MELANCÓLICAS Y TEXTOS FLOTANTES
+    // =========================================================
+    function showMelancholicQuote() {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * MELANCHOLIC_QUOTES.length);
+      } while (idx === lastQuoteIndex && MELANCHOLIC_QUOTES.length > 1);
+      lastQuoteIndex = idx;
+
+      const el = document.createElement('div');
+      el.className = 'projected-quote';
+      el.textContent = `“${MELANCHOLIC_QUOTES[idx]}”`;
+      el.style.fontSize = W < 640 ? 'clamp(1.1rem, 4.8vw, 1.65rem)' : 'clamp(1.45rem, 2.7vw, 2.35rem)';
+
+      quoteLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function addFloatingText(x, y, text, color = '#ffd166', size = 20) {
+      floatingTexts.push({
+        x, y, text, color, size, life: 1, vy: -58
+      });
+    }
+
+    // =========================================================
+    // 5. ENEMIGOS, JEFE MOLDE MAESTRO Y POWER-UPS
+    // =========================================================
+    function spawnSentinel() {
+      // Cada 3 oleadas aparece el JEFE Molde Maestro si no hay uno activo
+      if (state.wave % 3 === 0 && !state.bossActive && state.killedInWave >= 2) {
+        spawnMasterMoldBoss();
+        return;
+      }
+
+      const scale = Math.min(Math.max(W / 1000, 0.7), 1.15);
+      const r = Math.random();
+      let type = 'scout';
+      if (r < Math.min(0.28, 0.14 + state.wave * 0.025)) type = 'armored';
+      else if (r < Math.min(0.56, 0.28 + state.wave * 0.04)) type = 'kamikaze';
+
+      const lanes = [0.22, 0.34, 0.46, 0.58, 0.70];
+      const baseY = H * (lanes[Math.floor(Math.random() * lanes.length)] + (Math.random() - 0.5) * 0.05);
+
+      if (type === 'armored') {
+        sentinels.push({
+          type: 'armored',
+          x: W + 75,
+          y: baseY,
+          baseY,
+          bobOffset: Math.random() * Math.PI * 2,
+          scale: scale * 1.24,
+          hp: 4 + Math.floor(state.wave * 0.5),
+          maxHp: 4 + Math.floor(state.wave * 0.5),
+          shieldHp: 2,
+          speed: 44 + state.wave * 4,
+          attackCooldown: 1.8 + Math.random() * 1.4,
+          hitFlash: 0,
+          damageTick: 0
+        });
+      } else if (type === 'kamikaze') {
+        sentinels.push({
+          type: 'kamikaze',
+          x: W + 55,
+          y: baseY,
+          baseY,
+          bobOffset: Math.random() * Math.PI * 2,
+          scale: scale * 0.85,
+          hp: 1,
+          maxHp: 1,
+          shieldHp: 0,
+          speed: 145 + state.wave * 11,
+          attackCooldown: 99,
+          hitFlash: 0,
+          damageTick: 0
+        });
+      } else {
+        // Explorador que vuela en zigzag y dispara
+        sentinels.push({
+          type: 'scout',
+          x: W + 65,
+          y: baseY,
+          baseY,
+          bobOffset: Math.random() * Math.PI * 2,
+          scale: scale * 0.98,
+          hp: 2,
+          maxHp: 2,
+          shieldHp: 0,
+          speed: 78 + state.wave * 6.5,
+          attackCooldown: 1.3 + Math.random() * 1.4,
+          hitFlash: 0,
+          damageTick: 0
+        });
+      }
+    }
+
+    function spawnMasterMoldBoss() {
+      state.bossActive = true;
+      playBossAlertSound();
+      const scale = Math.min(Math.max(W / 1000, 0.78), 1.2);
+      const maxHp = 28 + state.wave * 8;
+
+      sentinels.push({
+        type: 'boss',
+        x: W + 160,
+        targetX: W * (W < 640 ? 0.78 : 0.8),
+        y: H * 0.45,
+        baseY: H * 0.45,
+        bobOffset: 0,
+        scale: scale * 1.65,
+        hp: maxHp,
+        maxHp,
+        shieldHp: 0,
+        speed: 45,
+        attackCooldown: 1.6,
+        droneCooldown: 4.5,
+        hitFlash: 0,
+        damageTick: 0
+      });
+
+      bossHud.classList.remove('hidden');
+      bossHpBar.style.width = '100%';
+      showBanner('¡MOLDE MAESTRO DETECTADO!', true);
+      triggerShake(16, 0.6);
+    }
+
+    function spawnPowerup(x, y) {
+      const r = Math.random();
+      let type = 'heal';
+      if (r < 0.36) type = 'triple';
+      else if (r < 0.7) type = 'charge';
+
+      powerups.push({
+        type,
+        x,
+        y,
+        vx: -38,
+        vy: Math.sin(state.time) * 20,
+        bob: Math.random() * Math.PI * 2,
+        life: 9.0
+      });
+    }
+
+    function activatePowerup(p) {
+      playPowerupSound();
+      createExplosion(p.x, p.y, '#38bdf8', 22);
+      if (p.type === 'heal') {
+        state.hp = Math.min(state.maxHp, state.hp + 25);
+        updateHpUI();
+        addFloatingText(p.x, p.y, '+25% INTEGRIDAD', '#4ade80', 22);
+      } else if (p.type === 'charge') {
+        state.unleashCharge = Math.min(100, state.unleashCharge + 40);
+        updateUnleashUI();
+        addFloatingText(p.x, p.y, '+40% VISOR', '#fbbf24', 22);
+      } else {
+        state.tripleBeamTimer = 7.5;
+        powerupIndicator.classList.remove('hidden');
+        powerupText.textContent = 'RAYO TRIPLE ACTIVO (7.5s)';
+        addFloatingText(p.x, p.y, '¡RAYO TRIPLE!', '#38bdf8', 24);
+      }
+    }
+
+    function createExplosion(x, y, color = '#ff3b5c', count = 24, isBig = false) {
+      shockwaves.push({
+        x, y, r: 8, maxR: isBig ? 140 : 68, life: 1, color
+      });
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * (isBig ? 360 : 250) + 60;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: Math.random() * (isBig ? 6 : 4.5) + 1.4,
+          life: 1,
+          decay: Math.random() * 1.35 + 0.75,
+          color: i % 4 === 0 ? '#ffffff' : (i % 3 === 0 ? '#ffd166' : (i % 2 === 0 ? color : '#c084fc'))
+        });
+      }
+    }
+
+    function triggerShake(magnitude, duration) {
+      state.shakeMagnitude = Math.max(state.shakeMagnitude, magnitude);
+      state.shakeTime = Math.max(state.shakeTime, duration);
+    }
+
+    function triggerChromaticFlash() {
+      canvas.classList.remove('chromatic-hit');
+      void canvas.offsetWidth;
+      canvas.classList.add('chromatic-hit');
+    }
+
+    function distPointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function getComboMultiplier() {
+      if (state.combo >= 15) return 10;
+      if (state.combo >= 9) return 5;
+      if (state.combo >= 5) return 3;
+      if (state.combo >= 2) return 2;
+      return 1;
+    }
+
+    function destroySentinelAt(index) {
+      const s = sentinels[index];
+      state.combo += 1;
+      state.comboTimer = state.comboMaxTime;
+      const mult = getComboMultiplier();
+
+      const basePts = s.type === 'boss' ? 1500 : (s.type === 'armored' ? 320 : (s.type === 'kamikaze' ? 160 : 120));
+      const pts = basePts * mult;
+      state.score += pts;
+      state.kills += 1;
+      state.killedInWave += 1;
+
+      if (state.score > highScore) {
+        highScore = state.score;
+        localStorage.setItem(STORAGE_KEY, String(highScore));
+        highScoreText.textContent = highScore;
+      }
+
+      scoreText.textContent = state.score;
+      updateComboUI();
+
+      // Recarga de visor
+      if (!state.unleashActive) {
+        const gain = s.type === 'boss' ? 50 : (s.type === 'armored' ? 22 : 12);
+        state.unleashCharge = Math.min(100, state.unleashCharge + gain);
+        updateUnleashUI();
+      }
+
+      const isBig = s.type === 'boss' || s.type === 'armored';
+      createExplosion(s.x, s.y, s.type === 'boss' ? '#c084fc' : '#ff3b5c', isBig ? 48 : 26, isBig);
+      addFloatingText(s.x, s.y - 12, `+${pts}${mult > 1 ? ` (x${mult})` : ''}`, mult >= 5 ? '#fbbf24' : '#ffffff', isBig ? 26 : 19);
+
+      // Hitstop + vibración + aberración cromática en bajas grandes
+      if (isBig) {
+        state.hitstopTimer = s.type === 'boss' ? 0.11 : 0.04;
+        triggerChromaticFlash();
+      }
+      triggerShake(s.type === 'boss' ? 24 : (isBig ? 13 : 7), isBig ? 0.3 : 0.18);
+      playExplosionSound(isBig);
+      if (state.combo >= 3 && state.combo % 3 === 0) playComboSound(state.combo);
+
+      // Probabilidad de soltar Power-up
+      if (s.type === 'boss' || Math.random() < (s.type === 'armored' ? 0.32 : 0.14)) {
+        spawnPowerup(s.x, s.y);
+      }
+
+      if (s.type === 'boss') {
+        state.bossActive = false;
+        bossHud.classList.add('hidden');
+      }
+
+      sentinels.splice(index, 1);
+
+      if (!state.bossActive && state.killedInWave >= state.targetKillsForWave) {
+        advanceWave();
+      }
+    }
+
+    function updateComboUI() {
+      const mult = getComboMultiplier();
+      if (state.combo >= 2) {
+        comboBadge.classList.remove('hidden');
+        comboText.textContent = `x${mult}`;
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+    }
+
+    function triggerNormalShot() {
+      if (!state.running || state.unleashActive || state.overheated) return;
+      initAudio();
+
+      state.fireBurstTimer = 0.18;
+      if (state.quoteCooldown <= 0) {
+        showMelancholicQuote();
+        state.quoteCooldown = 0.65;
+      }
+      playOpticBlastSound();
+      state.cyclopsRecoil = 1;
+      state.visorGlow = 1;
+      state.flashAlpha = 0.14;
+      state.flashColor = '255, 30, 56';
+      triggerShake(4.2, 0.1);
+    }
+
+    function activateUnleash() {
+      if (!state.running || state.unleashActive || state.unleashCharge < 100) return;
+      initAudio();
+
+      state.unleashActive = true;
+      state.unleashTimer = state.unleashDuration;
+      state.unleashCharge = 0;
+      state.heat = 0;
+      state.overheated = false;
+      state.visorRemovedOffset = 0;
+      state.hitstopTimer = 0.08;
+      state.flashAlpha = 0.92;
+      state.flashColor = '255, 225, 232';
+      triggerChromaticFlash();
+      triggerShake(26, state.unleashDuration);
+      playUnleashRoarSound();
+
+      const el = document.createElement('div');
+      el.className = 'projected-quote';
+      el.textContent = '“¡YA NO ME QUEDA NADA QUE PERDER!”';
+      el.style.fontSize = W < 640 ? 'clamp(1.5rem, 6.2vw, 2.2rem)' : 'clamp(2.3rem, 4.4vw, 3.6rem)';
+      quoteLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+
+      updateUnleashUI();
+    }
+
+    function updateUnleashUI() {
+      const pct = Math.round(state.unleashCharge);
+      unleashFill.style.width = `${pct}%`;
+
+      if (state.unleashActive) {
+        unleashBtn.disabled = true;
+        unleashBtn.classList.remove('ready');
+        unleashLabel.textContent = '¡DESENFRENADO!';
+      } else if (pct >= 100) {
+        unleashBtn.disabled = false;
+        unleashBtn.classList.add('ready');
+        unleashLabel.textContent = 'QUITARSE VISOR';
+      } else {
+        unleashBtn.disabled = true;
+        unleashBtn.classList.remove('ready');
+        unleashLabel.textContent = `VISOR ${pct}%`;
+      }
+    }
+
+    function showBanner(text, isDanger = false) {
+      waveBannerInner.innerHTML = text;
+      waveBannerInner.className = isDanger
+        ? 'font-comic text-3xl sm:text-5xl text-purple-200 drop-shadow-[0_0_24px_rgba(168,85,247,1)] tracking-widest bg-purple-950/75 px-7 py-2.5 rounded-2xl border-2 border-purple-400/80 backdrop-blur-sm alert-blink text-center'
+        : 'font-comic text-4xl sm:text-6xl text-amber-300 drop-shadow-[0_0_24px_rgba(255,30,56,0.98)] tracking-widest bg-black/65 px-8 py-2.5 rounded-2xl border-2 border-amber-400/50 backdrop-blur-sm text-center';
+      waveBanner.style.opacity = '1';
+      setTimeout(() => { waveBanner.style.opacity = '0'; }, 1700);
+    }
+
+    function advanceWave() {
+      state.wave += 1;
+      state.killedInWave = 0;
+      state.targetKillsForWave = 7 + state.wave * 3;
+      state.spawnInterval = Math.max(0.45, 1.25 - state.wave * 0.1);
+      waveText.textContent = state.wave;
+      state.hp = Math.min(state.maxHp, state.hp + 15);
+      updateHpUI();
+      showBanner(`OLEADA ${state.wave}`, false);
+    }
+
+    function damageCyclops(amount) {
+      if (state.unleashActive) return;
+      state.hp = Math.max(0, state.hp - amount);
+      state.combo = 0;
+      state.comboTimer = 0;
+      updateComboUI();
+      updateHpUI();
+      triggerShake(14, 0.3);
+      triggerChromaticFlash();
+      state.flashAlpha = 0.42;
+      state.flashColor = '255, 20, 40';
+      playHitSound();
+
+      if (state.hp <= 0) endGame();
+    }
+
+    function updateHpUI() {
+      const pct = Math.max(0, Math.round((state.hp / state.maxHp) * 100));
+      hpBar.style.width = `${pct}%`;
+      hpText.textContent = `${pct}%`;
+      vignette.classList.toggle('low-hp-pulse', pct <= 30);
+    }
+
+    // =========================================================
+    // 6. DIBUJADO DEL PLANETA EN COLISIÓN (INCURSIÓN) Y ESCENARIO
+    // =========================================================
+    function drawCollidingPlanet() {
+      const px = W * 0.56;
+      const py = H * 0.04;
+      const r = Math.min(W, H) * (W < 640 ? 0.36 : 0.32);
+
+      ctx.save();
+      // Aura / atmósfera ardiente de la incursión
+      const aura = ctx.createRadialGradient(px, py, r * 0.72, px, py, r * 1.48);
+      aura.addColorStop(0, 'rgba(255, 110, 35, 0.58)');
+      aura.addColorStop(0.35, 'rgba(215, 25, 65, 0.36)');
+      aura.addColorStop(0.7, 'rgba(130, 20, 180, 0.16)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(px, py, r * 1.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Anillo de escombros en llamas orbitando
+      for (const d of debrisRing) {
+        const a = d.angle + state.time * d.speed;
+        const ex = px + Math.cos(a) * r * d.distMul;
+        const ey = py + Math.sin(a) * r * (d.distMul * 0.32) + r * 0.16;
+        ctx.fillStyle = d.hot ? '#ff9d2e' : '#3a1822';
+        ctx.beginPath();
+        ctx.arc(ex, ey, d.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cuerpo principal del planeta (Tierra paralela oscura)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      const pGrad = ctx.createRadialGradient(px - r * 0.25, py + r * 0.2, r * 0.1, px, py, r);
+      pGrad.addColorStop(0, '#5a1e2e');
+      pGrad.addColorStop(0.45, '#2b0d1f');
+      pGrad.addColorStop(0.85, '#120510');
+      pGrad.addColorStop(1, '#080208');
+      ctx.fillStyle = pGrad;
+      ctx.fillRect(px - r, py - r, r * 2, r * 2);
+
+      // Grietas de magma brillante atravesando el planeta
+      ctx.strokeStyle = 'rgba(255, 130, 40, 0.9)';
+      ctx.shadowColor = '#ff4500';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 3.2;
+      const cracks = [
+        [[-0.5, 0.2], [-0.15, 0.42], [0.1, 0.36], [0.38, 0.65], [0.65, 0.55]],
+        [[-0.25, 0.72], [0.02, 0.55], [0.22, 0.78]],
+        [[-0.65, 0.48], [-0.32, 0.6], [-0.1, 0.85]]
+      ];
+      for (const path of cracks) {
+        ctx.beginPath();
+        path.forEach(([ox, oy], i) => {
+          const gx = px + ox * r;
+          const gy = py + oy * r;
+          if (i === 0) ctx.moveTo(gx, gy);
+          else ctx.lineTo(gx, gy);
+        });
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Borde inferior incandescente de fricción atmosférica
+      ctx.strokeStyle = 'rgba(255, 195, 90, 0.75)';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#ff5e00';
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0.12 * Math.PI, 0.88 * Math.PI);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Arcos eléctricos saltando entre ambos mundos
+      for (const arc of state.incursionArcs) {
+        ctx.save();
+        ctx.strokeStyle = arc.color;
+        ctx.globalAlpha = arc.alpha;
+        ctx.lineWidth = arc.width;
+        ctx.shadowColor = arc.color;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        arc.pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawBackground() {
+      // Cielo apocalíptico púrpura/carmesí/esmeralda
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0a0414');
+      sky.addColorStop(0.24, '#26081e');
+      sky.addColorStop(0.55, '#6e101c');
+      sky.addColorStop(0.84, '#280a0e');
+      sky.addColorStop(1, '#080204');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Planeta en colisión (Incursión)
+      drawCollidingPlanet();
+
+      // Nubes de ceniza iluminadas desde arriba
+      for (const c of clouds) {
+        ctx.fillStyle = `rgba(34, 12, 22, ${c.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Humo elevándose de la Mansión X
+      for (const sm of smokePuffs) {
+        ctx.fillStyle = `rgba(22, 8, 14, ${sm.alpha})`;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Capa lejana de ruinas (Parallax 1)
+      const horizonY = H * 0.72;
+      ctx.fillStyle = '#1d0710';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(W * 0.1, horizonY - 62);
+      ctx.lineTo(W * 0.2, horizonY - 38);
+      ctx.lineTo(W * 0.34, horizonY - 108);
+      ctx.lineTo(W * 0.42, horizonY - 78);
+      ctx.lineTo(W * 0.58, horizonY - 122);
+      ctx.lineTo(W * 0.72, horizonY - 68);
+      ctx.lineTo(W * 0.88, horizonY - 95);
+      ctx.lineTo(W, horizonY - 45);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Silueta principal de la Mansión X en ruinas ardientes
+      ctx.fillStyle = '#110408';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 12);
+      ctx.lineTo(W * 0.08, horizonY - 38);
+      ctx.lineTo(W * 0.16, horizonY - 22);
+      ctx.lineTo(W * 0.26, horizonY - 92);
+      ctx.lineTo(W * 0.30, horizonY - 128);
+      ctx.lineTo(W * 0.34, horizonY - 82);
+      ctx.lineTo(W * 0.41, horizonY - 80);
+      ctx.lineTo(W * 0.44, horizonY - 138);
+      ctx.lineTo(W * 0.51, horizonY - 128);
+      ctx.lineTo(W * 0.53, horizonY - 78);
+      ctx.lineTo(W * 0.62, horizonY - 85);
+      ctx.lineTo(W * 0.68, horizonY - 115);
+      ctx.lineTo(W * 0.72, horizonY - 50);
+      ctx.lineTo(W * 0.85, horizonY - 70);
+      ctx.lineTo(W * 0.94, horizonY - 35);
+      ctx.lineTo(W, horizonY - 55);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ventanas incendiadas
+      ctx.fillStyle = 'rgba(255, 95, 35, 0.78)';
+      const fires = [
+        [W * 0.45, horizonY - 104, 10, 14],
+        [W * 0.48, horizonY - 98, 8, 12],
+        [W * 0.30, horizonY - 90, 9, 10],
+        [W * 0.63, horizonY - 68, 12, 8]
+      ];
+      for (const [fx, fy, fw, fh] of fires) {
+        ctx.globalAlpha = Math.sin(state.time * 10 + fx) * 0.25 + 0.75;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      ctx.globalAlpha = 1;
+
+      // Suelo devastado
+      const groundGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      groundGrad.addColorStop(0, '#22070d');
+      groundGrad.addColorStop(0.5, '#120408');
+      groundGrad.addColorStop(1, '#050103');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+
+      ctx.strokeStyle = 'rgba(255, 65, 80, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(W, horizonY);
+      ctx.stroke();
+
+      // Emblema X caído entre escombros
+      ctx.save();
+      ctx.translate(W * 0.52, horizonY + (H - horizonY) * 0.36);
+      ctx.rotate(-0.22);
+      ctx.strokeStyle = 'rgba(255, 195, 70, 0.26)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-18, -18);
+      ctx.lineTo(18, 18);
+      ctx.moveTo(18, -18);
+      ctx.lineTo(-18, 18);
+      ctx.stroke();
+      ctx.restore();
+
+      // Brasas flotantes
+      for (const e of embers) {
+        const a = e.alpha * (0.65 + 0.35 * Math.sin(state.time * 4 + e.flicker));
+        ctx.fillStyle = `rgba(255, ${120 + Math.floor(e.r * 35)}, 40, ${a})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawAimGuide() {
+      if (!state.running || state.unleashActive) return;
+      const visor = getVisorPos();
+      const len = W * 0.95;
+      const endX = visor.x + Math.cos(state.aimAngle) * len;
+      const endY = visor.y + Math.sin(state.aimAngle) * len;
+
+      ctx.save();
+      ctx.strokeStyle = state.overheated ? 'rgba(150, 150, 150, 0.28)' : 'rgba(255, 65, 95, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(visor.x, visor.y);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const reticleDist = Math.min(W * 0.44, 380);
+      const rx = visor.x + Math.cos(state.aimAngle) * reticleDist;
+      const ry = visor.y + Math.sin(state.aimAngle) * reticleDist;
+      ctx.strokeStyle = state.overheated ? 'rgba(200, 200, 200, 0.45)' : 'rgba(255, 130, 145, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCyclops() {
+      const c = getCyclopsPos();
+      const s = Math.min(Math.max(W / 1000, 0.72), 1.15);
+      const bob = Math.sin(state.time * 3.2) * 2.5;
+      const recoilX = state.cyclopsRecoil * 9;
+
+      ctx.save();
+      ctx.translate(c.x - recoilX, c.y + bob);
+      ctx.scale(s, s);
+
+      // Pedestal de escombros bajo sus pies
+      ctx.fillStyle = '#210c14';
+      ctx.beginPath();
+      ctx.moveTo(-54, 72);
+      ctx.lineTo(-42, 54);
+      ctx.lineTo(44, 54);
+      ctx.lineTo(58, 74);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 120, 70, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Piernas
+      ctx.fillStyle = '#0c2052';
+      ctx.fillRect(-20, 12, 16, 46);
+      ctx.fillRect(6, 12, 16, 46);
+      ctx.fillStyle = '#f5b800';
+      ctx.fillRect(-22, 40, 20, 20);
+      ctx.fillRect(5, 40, 20, 20);
+
+      // Torso con sombreado táctico
+      ctx.fillStyle = '#123375';
+      ctx.beginPath();
+      ctx.roundRect(-24, -36, 48, 52, 9);
+      ctx.fill();
+
+      // Arnés amarillo y hebilla X
+      ctx.strokeStyle = '#f5b800';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-20, -32);
+      ctx.lineTo(20, 12);
+      ctx.moveTo(20, -32);
+      ctx.lineTo(-20, 12);
+      ctx.stroke();
+      ctx.fillStyle = '#f5b800';
+      ctx.fillRect(-25, 6, 50, 9);
+      ctx.fillStyle = '#ff1e38';
+      ctx.beginPath();
+      ctx.arc(0, 10, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza rotando según apuntado manual
+      ctx.save();
+      ctx.translate(2, -52);
+      ctx.rotate(state.unleashActive ? (Math.sin(state.time * 16) * 0.08) : state.aimAngle * 0.45);
+
+      ctx.fillStyle = '#0f285e';
+      ctx.beginPath();
+      ctx.arc(0, 0, 18.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.unleashActive) {
+        // Ojos descubiertos liberando energía colosal
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ff0022';
+        ctx.shadowBlur = 42;
+        ctx.beginPath();
+        ctx.arc(9, -3, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Visor quitado cayendo a un lado
+        ctx.save();
+        const vo = state.visorRemovedOffset;
+        ctx.translate(-24 - vo * 0.3, 16 + vo * 0.5);
+        ctx.rotate(-0.6 - vo * 0.02);
+        ctx.fillStyle = '#f5b800';
+        ctx.fillRect(-10, -6, 20, 11);
+        ctx.fillStyle = '#ff1e38';
+        ctx.fillRect(-4, -3, 12, 5);
+        ctx.restore();
+      } else {
+        // Visor puesto con lens-flare
+        ctx.fillStyle = '#f5b800';
+        ctx.fillRect(-4, -8, 22, 12);
+
+        ctx.save();
+        ctx.fillStyle = state.overheated ? '#a3a3a3' : '#ff1e38';
+        ctx.shadowColor = state.overheated ? '#737373' : '#ff0022';
+        ctx.shadowBlur = 14 + state.visorGlow * 32;
+        ctx.fillRect(4, -5, 16, 6);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Brazo
+      ctx.fillStyle = '#123375';
+      ctx.beginPath();
+      ctx.roundRect(-36, state.unleashActive ? -18 : -30, 14, 34, 6);
+      ctx.fill();
+      ctx.fillStyle = '#f5b800';
+      ctx.beginPath();
+      ctx.arc(-29, state.unleashActive ? 16 : 4, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function getActiveBeamAngles() {
+      if (state.tripleBeamTimer > 0) {
+        return [state.aimAngle - 0.14, state.aimAngle, state.aimAngle + 0.14];
+      }
+      return [state.aimAngle];
+    }
+
+    function drawOpticBeams() {
+      const visor = getVisorPos();
+
+      if (state.unleashActive) {
+        ctx.save();
+        const spread = H * 0.78;
+        const grad = ctx.createLinearGradient(visor.x, visor.y, W, visor.y);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.99)');
+        grad.addColorStop(0.18, 'rgba(255, 45, 75, 0.96)');
+        grad.addColorStop(0.65, 'rgba(255, 0, 34, 0.88)');
+        grad.addColorStop(1, 'rgba(180, 0, 28, 0.7)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(visor.x - 12, visor.y - 18);
+        ctx.lineTo(W + 50, visor.y - spread);
+        ctx.lineTo(W + 50, visor.y + spread * 0.72);
+        ctx.lineTo(visor.x - 12, visor.y + 18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 245, 248, 0.9)';
+        ctx.beginPath();
+        ctx.moveTo(visor.x, visor.y - 9);
+        ctx.lineTo(W + 50, visor.y - spread * 0.45 + Math.sin(state.time * 42) * 20);
+        ctx.lineTo(W + 50, visor.y + spread * 0.35 + Math.cos(state.time * 38) * 20);
+        ctx.lineTo(visor.x, visor.y + 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      if (!state.overheated && (state.isFiringNormal || state.fireBurstTimer > 0)) {
+        const len = Math.max(W, H) * 1.45;
+        const angles = getActiveBeamAngles();
+        for (const angle of angles) {
+          const endX = visor.x + Math.cos(angle) * len;
+          const endY = visor.y + Math.sin(angle) * len;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 15, 45, 0.72)';
+          ctx.lineWidth = 34 + Math.sin(state.time * 60) * 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(visor.x, visor.y);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ff2a4b';
+          ctx.lineWidth = 17;
+          ctx.beginPath();
+          ctx.moveTo(visor.x, visor.y);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fff5f7';
+          ctx.lineWidth = 6.5;
+          ctx.beginPath();
+          ctx.moveTo(visor.x, visor.y);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawSentinel(sen) {
+      ctx.save();
+      ctx.translate(sen.x, sen.y);
+      ctx.scale(sen.scale, sen.scale);
+
+      const flash = sen.hitFlash > 0;
+      let armorMain = '#5e2387';
+      let armorTrim = '#9ca3b8';
+      let eyeColor = '#ff2a4b';
+
+      if (sen.type === 'armored') {
+        armorMain = '#3f1961';
+        armorTrim = '#cbd5e1';
+      } else if (sen.type === 'kamikaze') {
+        armorMain = '#7f1d1d';
+        armorTrim = '#fbbf24';
+        eyeColor = '#fde047';
+      } else if (sen.type === 'boss') {
+        armorMain = '#4c1d95';
+        armorTrim = '#e2e8f0';
+        eyeColor = '#f43f5e';
+      }
+
+      if (flash) {
+        armorMain = '#ffffff';
+        armorTrim = '#ffd6dc';
+      }
+
+      // Propulsores
+      const flameH = 15 + Math.sin(state.time * 28 + sen.bobOffset) * 7;
+      ctx.fillStyle = sen.type === 'kamikaze' ? '#fde047' : '#ffaa00';
+      ctx.beginPath();
+      ctx.moveTo(-20, 34);
+      ctx.lineTo(-10, 34);
+      ctx.lineTo(-15, 34 + flameH);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(10, 34);
+      ctx.lineTo(20, 34);
+      ctx.lineTo(15, 34 + flameH);
+      ctx.fill();
+
+      // Torso
+      ctx.fillStyle = armorMain;
+      ctx.beginPath();
+      ctx.roundRect(-28, -28, 56, 48, 9);
+      ctx.fill();
+      ctx.strokeStyle = armorTrim;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Núcleo del pecho
+      ctx.fillStyle = sen.type === 'boss' ? '#c084fc' : '#ffae00';
+      ctx.beginPath();
+      ctx.arc(0, -6, sen.type === 'boss' ? 11 : 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza
+      ctx.fillStyle = armorMain;
+      ctx.beginPath();
+      ctx.roundRect(-16, -54, 32, 26, 6);
+      ctx.fill();
+      ctx.strokeStyle = armorTrim;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Ojos brillantes
+      ctx.save();
+      ctx.fillStyle = eyeColor;
+      ctx.shadowColor = eyeColor;
+      ctx.shadowBlur = 14;
+      ctx.fillRect(-10, -45, 7, 4.5);
+      ctx.fillRect(3, -45, 7, 4.5);
+      ctx.restore();
+
+      // Escudo frontal de energía para Blindados
+      if (sen.shieldHp > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#0ea5e9';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(-18, -10, 40, Math.PI * 0.65, Math.PI * 1.35);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Barra de vida sobre blindados
+      if (sen.type === 'armored') {
+        const bw = 54;
+        const pct = Math.max(0, sen.hp / sen.maxHp);
+        ctx.fillStyle = 'rgba(0,0,0,0.78)';
+        ctx.fillRect(-bw / 2, -68, bw, 6);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(-bw / 2 + 1, -67, (bw - 2) * pct, 4);
+      }
+
+      ctx.restore();
+    }
+
+    function drawPowerup(p) {
+      const y = p.y + Math.sin(state.time * 5 + p.bob) * 8;
+      ctx.save();
+      ctx.translate(p.x, y);
+      const color = p.type === 'heal' ? '#4ade80' : (p.type === 'charge' ? '#fbbf24' : '#38bdf8');
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = 'bold 16px Chakra Petch';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.type === 'heal' ? '+' : (p.type === 'charge' ? '⚡' : '3x'), 0, 1);
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      // Proyectiles enemigos (púrpura/cian)
+      for (const b of enemyBolts) {
+        ctx.save();
+        ctx.fillStyle = b.color || '#c084fc';
+        ctx.shadowColor = b.color || '#a855f7';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r || 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Ondas de choque
+      for (const sw of shockwaves) {
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, sw.life);
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Partículas
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Textos flotantes (+PTS, +COMBO, Power-Up)
+      for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = `bold ${ft.size}px Bangers, cursive`;
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#000';
+        ctx.shadowBlur = 8;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      if (state.flashAlpha > 0.01) {
+        ctx.fillStyle = `rgba(${state.flashColor}, ${state.flashAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // =========================================================
+    // 7. BUCLE PRINCIPAL DE ACTUALIZACIÓN Y RENDERIZADO
+    // =========================================================
+    function spawnIncursionArc() {
+      const px = W * 0.56 + (Math.random() - 0.5) * W * 0.35;
+      const startY = H * 0.14;
+      const pts = [{ x: px, y: startY }];
+      let cx = px, cy = startY;
+      for (let i = 0; i < 6; i++) {
+        cx += (Math.random() - 0.5) * 90;
+        cy += H * 0.11;
+        pts.push({ x: cx, y: cy });
+      }
+      const colors = ['#ff4d6d', '#c084fc', '#ff9d2e', '#40ff88'];
+      state.incursionArcs.push({
+        pts,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 0.95,
+        width: Math.random() * 2.5 + 2
+      });
+    }
+
+    function update(dt) {
+      if (state.hitstopTimer > 0) {
+        state.hitstopTimer -= dt;
+        return;
+      }
+
+      state.time += dt;
+
+      // Apuntado con teclado
+      const aimSpeed = 1.9;
+      if (keys.up) state.targetAimAngle = Math.max(state.minAngle, state.targetAimAngle - aimSpeed * dt);
+      if (keys.down) state.targetAimAngle = Math.min(state.maxAngle, state.targetAimAngle + aimSpeed * dt);
+      state.aimAngle += (state.targetAimAngle - state.aimAngle) * Math.min(1, dt * 18);
+
+      // Ambiente
+      for (const c of clouds) {
+        c.x -= c.speed * dt;
+        if (c.x + c.w < 0) c.x = W + c.w * 0.6;
+      }
+      for (const sm of smokePuffs) {
+        sm.x += sm.vx * dt;
+        sm.y += sm.vy * dt;
+        if (sm.y < H * 0.14) { sm.y = H * 0.68; sm.x = W * (0.24 + Math.random() * 0.5); }
+      }
+      for (const e of embers) {
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; }
+        if (e.x < -10) e.x = W + 10;
+      }
+
+      // Arcos eléctricos de la incursión
+      state.incursionArcTimer -= dt;
+      if (state.incursionArcTimer <= 0) {
+        state.incursionArcTimer = 0.7 + Math.random() * 1.8;
+        spawnIncursionArc();
+      }
+      for (const arc of state.incursionArcs) arc.alpha -= dt * 2.4;
+      state.incursionArcs = state.incursionArcs.filter(a => a.alpha > 0);
+
+      // Efectos
+      state.cyclopsRecoil = Math.max(0, state.cyclopsRecoil - dt * 5.8);
+      state.visorGlow = Math.max(0, state.visorGlow - dt * 3.8);
+      state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.2);
+      state.quoteCooldown = Math.max(0, state.quoteCooldown - dt);
+      state.fireBurstTimer = Math.max(0, state.fireBurstTimer - dt);
+
+      if (state.shakeTime > 0) {
+        state.shakeTime -= dt;
+        if (state.shakeTime <= 0) state.shakeMagnitude = 0;
+      }
+
+      for (const sw of shockwaves) {
+        sw.r += (sw.maxR - sw.r) * dt * 8;
+        sw.life -= dt * 2.6;
+      }
+      shockwaves = shockwaves.filter(sw => sw.life > 0);
+
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 190 * dt;
+        p.life -= p.decay * dt;
+      }
+      particles = particles.filter(p => p.life > 0);
+
+      for (const ft of floatingTexts) {
+        ft.y += ft.vy * dt;
+        ft.life -= dt * 1.15;
+      }
+      floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+      if (!state.running) return;
+
+      // Temporizador de combo
+      if (state.combo > 0) {
+        state.comboTimer -= dt;
+        if (state.comboTimer <= 0) {
+          state.combo = 0;
+          updateComboUI();
+        }
+      }
+
+      // Temporizador de Rayo Triple
+      if (state.tripleBeamTimer > 0) {
+        state.tripleBeamTimer -= dt;
+        powerupText.textContent = `RAYO TRIPLE ACTIVO (${state.tripleBeamTimer.toFixed(1)}s)`;
+        if (state.tripleBeamTimer <= 0) powerupIndicator.classList.add('hidden');
+      }
+
+      // Calor del visor
+      const firingNow = !state.unleashActive && !state.overheated && (state.isFiringNormal || state.fireBurstTimer > 0);
+      if (firingNow) {
+        state.heat = Math.min(100, state.heat + dt * 26);
+        if (state.heat >= 100) {
+          state.overheated = true;
+          heatLabel.textContent = '¡SOBRECALENTADO!';
+          playHitSound();
+        }
+      } else {
+        state.heat = Math.max(0, state.heat - dt * (state.overheated ? 34 : 42));
+        if (state.overheated && state.heat <= 25) {
+          state.overheated = false;
+          heatLabel.textContent = 'ESTABILIDAD DEL VISOR';
+        }
+      }
+      heatBar.style.width = `${Math.round(state.heat)}%`;
+      heatText.textContent = `${Math.round(state.heat)}%`;
+
+      // Recarga pasiva lenta del visor desenfrenado
+      if (!state.unleashActive && state.unleashCharge < 100) {
+        state.unleashCharge = Math.min(100, state.unleashCharge + dt * 3.8);
+        updateUnleashUI();
+      }
+
+      // Modo Rayo Desenfrenado (Quitarse el visor)
+      if (state.unleashActive) {
+        state.unleashTimer -= dt;
+        state.visorRemovedOffset = Math.min(36, state.visorRemovedOffset + dt * 130);
+        enemyBolts = [];
+        for (let i = sentinels.length - 1; i >= 0; i--) {
+          const s = sentinels[i];
+          if (s.type === 'boss') {
+            s.damageTick = Math.max(0, s.damageTick - dt);
+            if (s.damageTick <= 0) {
+              s.hp -= 2;
+              s.hitFlash = 1;
+              s.damageTick = 0.2;
+              bossHpBar.style.width = `${Math.max(0, (s.hp / s.maxHp) * 100)}%`;
+              createExplosion(s.x, s.y, '#ff1e38', 12);
+              if (s.hp <= 0) destroySentinelAt(i);
+            }
+          } else if (s.x < W + 40) {
+            destroySentinelAt(i);
+          }
+        }
+        if (state.unleashTimer <= 0) {
+          state.unleashActive = false;
+          updateUnleashUI();
+        }
+      }
+
+      // Colisiones del Rayo Óptico Normal
+      if (firingNow) {
+        const visor = getVisorPos();
+        const len = Math.max(W, H) * 1.45;
+        const angles = getActiveBeamAngles();
+
+        for (const angle of angles) {
+          const endX = visor.x + Math.cos(angle) * len;
+          const endY = visor.y + Math.sin(angle) * len;
+
+          // Destruir proyectiles enemigos al interceptarlos
+          for (let i = enemyBolts.length - 1; i >= 0; i--) {
+            const b = enemyBolts[i];
+            if (distPointToSegment(b.x, b.y, visor.x, visor.y, endX, endY) < 28) {
+              createExplosion(b.x, b.y, b.color || '#c084fc', 8);
+              state.score += 25;
+              scoreText.textContent = state.score;
+              enemyBolts.splice(i, 1);
+            }
+          }
+
+          // Activar Power-Ups disparándoles
+          for (let i = powerups.length - 1; i >= 0; i--) {
+            const p = powerups[i];
+            if (distPointToSegment(p.x, p.y, visor.x, visor.y, endX, endY) < 34) {
+              activatePowerup(p);
+              powerups.splice(i, 1);
+            }
+          }
+
+          // Dañar Centinelas
+          for (let i = sentinels.length - 1; i >= 0; i--) {
+            const s = sentinels[i];
+            s.damageTick = Math.max(0, s.damageTick - dt);
+            const hitR = s.type === 'boss' ? 80 : 48 * s.scale;
+            if (distPointToSegment(s.x, s.y, visor.x, visor.y, endX, endY) < hitR && s.damageTick <= 0) {
+              s.damageTick = 0.2;
+              s.hitFlash = 1;
+              if (s.shieldHp > 0) {
+                s.shieldHp -= 1;
+                createExplosion(s.x - 24, s.y, '#38bdf8', 10);
+              } else {
+                s.hp -= 1;
+                if (s.type !== 'boss') s.x += 12;
+                createExplosion(s.x - 10, s.y, '#ff1e38', 9);
+                if (s.type === 'boss') {
+                  bossHpBar.style.width = `${Math.max(0, (s.hp / s.maxHp) * 100)}%`;
+                }
+                if (s.hp <= 0) destroySentinelAt(i);
+                else playHitSound();
+              }
+            }
+          }
+        }
+      }
+
+      // Aparición de enemigos
+      state.spawnTimer += dt;
+      if (state.spawnTimer >= state.spawnInterval) {
+        state.spawnTimer = 0;
+        spawnSentinel();
+      }
+
+      const cyclops = getCyclopsPos();
+
+      // Actualización de Power-ups
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const p = powerups[i];
+        p.x += p.vx * dt;
+        p.life -= dt;
+        if (p.life <= 0 || p.x < -30) powerups.splice(i, 1);
+      }
+
+      // Actualización de Centinelas
+      for (let i = sentinels.length - 1; i >= 0; i--) {
+        const s = sentinels[i];
+        s.hitFlash = Math.max(0, s.hitFlash - dt * 6);
+
+        if (s.type === 'boss') {
+          if (s.x > s.targetX) s.x -= s.speed * dt;
+          s.y = H * 0.45 + Math.sin(state.time * 1.4) * (H * 0.16);
+          s.attackCooldown -= dt;
+          if (s.attackCooldown <= 0) {
+            s.attackCooldown = 1.6;
+            // Disparo triple de plasma omega
+            for (const offset of [-0.18, 0, 0.18]) {
+              const ang = Math.atan2((cyclops.y - 35) - s.y, cyclops.x - s.x) + offset;
+              enemyBolts.push({
+                x: s.x - 30, y: s.y,
+                vx: Math.cos(ang) * 320, vy: Math.sin(ang) * 320,
+                r: 10, color: '#f43f5e'
+              });
+            }
+          }
+        } else {
+          s.x -= s.speed * dt;
+          if (s.type === 'kamikaze') {
+            s.y += ((cyclops.y - 35) - s.y) * dt * 1.9;
+          } else {
+            s.y = s.baseY + Math.sin(state.time * (s.type === 'scout' ? 4.2 : 2.2) + s.bobOffset) * (s.type === 'scout' ? 28 : 14);
+          }
+
+          s.attackCooldown -= dt;
+          if (s.attackCooldown <= 0 && s.x < W - 40 && s.x > cyclops.x + 120) {
+            s.attackCooldown = (s.type === 'armored' ? 2.4 : 2.0) + Math.random() * 1.2;
+            const dx = cyclops.x - s.x;
+            const dy = (cyclops.y - 35) - s.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const spd = 290 + state.wave * 18;
+            enemyBolts.push({
+              x: s.x - 10, y: s.y - 4,
+              vx: (dx / dist) * spd, vy: (dy / dist) * spd,
+              r: s.type === 'armored' ? 9.5 : 7.5,
+              color: s.type === 'armored' ? '#38bdf8' : '#c084fc'
+            });
+          }
+
+          if (s.x < cyclops.x + 36) {
+            createExplosion(s.x, s.y, '#ff3b5c', 22);
+            damageCyclops(s.type === 'kamikaze' ? 18 : (s.type === 'armored' ? 24 : 14));
+            sentinels.splice(i, 1);
+          }
+        }
+      }
+
+      // Actualización de proyectiles enemigos
+      for (let i = enemyBolts.length - 1; i >= 0; i--) {
+        const b = enemyBolts[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (Math.hypot(b.x - cyclops.x, b.y - (cyclops.y - 30)) < 38) {
+          createExplosion(b.x, b.y, b.color || '#c084fc', 10);
+          damageCyclops(11);
+          enemyBolts.splice(i, 1);
+          continue;
+        }
+        if (b.x < -30 || b.y > H + 30 || b.y < -30) enemyBolts.splice(i, 1);
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shakeTime > 0 && state.shakeMagnitude > 0) {
+        const sx = (Math.random() - 0.5) * 2 * state.shakeMagnitude;
+        const sy = (Math.random() - 0.5) * 2 * state.shakeMagnitude;
+        ctx.translate(sx, sy);
+      }
+
+      drawBackground();
+      drawAimGuide();
+      for (const p of powerups) drawPowerup(p);
+      for (const s of sentinels) drawSentinel(s);
+      drawOpticBeams();
+      drawCyclops();
+      drawEffects();
+
+      ctx.restore();
+    }
+
+    function gameLoop(timestamp) {
+      if (!state.lastTime) state.lastTime = timestamp;
+      const dt = Math.min((timestamp - state.lastTime) / 1000, 0.05);
+      state.lastTime = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================
+    // 8. CONTROL DE PARTIDA Y EVENTOS
+    // =========================================================
+    function startGame() {
+      initAudio();
+      state.running = true;
+      state.score = 0;
+      state.kills = 0;
+      state.wave = 1;
+      state.hp = state.maxHp;
+      state.heat = 0;
+      state.overheated = false;
+      state.combo = 0;
+      state.comboTimer = 0;
+      state.tripleBeamTimer = 0;
+      state.killedInWave = 0;
+      state.targetKillsForWave = 8;
+      state.spawnTimer = 0.4;
+      state.spawnInterval = 1.25;
+      state.aimAngle = -0.1;
+      state.targetAimAngle = -0.1;
+      state.isFiringNormal = false;
+      state.fireBurstTimer = 0;
+      state.unleashActive = false;
+      state.unleashCharge = 100;
+      state.bossActive = false;
+      sentinels = [];
+      enemyBolts = [];
+      powerups = [];
+      particles = [];
+      shockwaves = [];
+      floatingTexts = [];
+
+      scoreText.textContent = '0';
+      waveText.textContent = '1';
+      highScoreText.textContent = highScore;
+      heatLabel.textContent = 'ESTABILIDAD DEL VISOR';
+      bossHud.classList.add('hidden');
+      powerupIndicator.classList.add('hidden');
+      updateComboUI();
+      updateHpUI();
+      updateUnleashUI();
+
+      startScreen.classList.add('hidden');
+      gameOverScreen.classList.add('hidden');
+      hud.classList.remove('hidden');
+      controls.classList.remove('hidden');
+
+      spawnSentinel();
+      showBanner('OLEADA 1', false);
+    }
+
+    function endGame() {
+      state.running = false;
+      state.isFiringNormal = false;
+      state.unleashActive = false;
+      finalScore.textContent = state.score;
+      finalHighScore.textContent = highScore;
+      startHighScore.textContent = highScore;
+      finalKills.textContent = state.kills;
+      finalWave.textContent = state.wave;
+      gameOverScreen.classList.remove('hidden');
+      controls.classList.add('hidden');
+    }
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.running) return;
+      aimAtPointer(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.running) return;
+      aimAtPointer(e.clientX, e.clientY);
+      state.isFiringNormal = true;
+      triggerNormalShot();
+    });
+    window.addEventListener('pointerup', () => { state.isFiringNormal = false; });
+
+    fireBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      state.isFiringNormal = true;
+      triggerNormalShot();
+    });
+    fireBtn.addEventListener('pointerup', () => { state.isFiringNormal = false; });
+    fireBtn.addEventListener('pointerleave', () => { state.isFiringNormal = false; });
+
+    unleashBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activateUnleash();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); keys.up = true; }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); keys.down = true; }
+      if (e.code === 'Space' && state.running) {
+        e.preventDefault();
+        if (!e.repeat) triggerNormalShot();
+        state.isFiringNormal = true;
+      }
+      if (e.code === 'KeyQ' && state.running) {
+        e.preventDefault();
+        activateUnleash();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
+      if (e.code === 'Space') state.isFiringNormal = false;
+    });
+
+    window.onload = function () {
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
+``` 
 
